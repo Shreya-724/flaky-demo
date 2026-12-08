@@ -37,3 +37,14 @@ jobs:
             -F "run_attempt=${{ github.run_attempt }}" \
             -F "commit_sha=${{ github.sha }}" \
             -F "branch=${{ github.ref_name }}"
+
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Re-enable this workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/flaky-detector.yml/enable"
